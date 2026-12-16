@@ -35,9 +35,31 @@ implementation
 
 {$R *.fmx}
 
+uses DemoOptions;
+
 procedure TForm54.FormCreate(Sender: TObject);
 begin
-  OrdersTable.Active:=True;
+  if IsAutoRun then
+  begin
+    Sqlite_demoConnection.Params.Clear;
+    Sqlite_demoConnection.Params.DriverID:='SQLite';
+    Sqlite_demoConnection.Params.Database:=':memory:';
+    Sqlite_demoConnection.ExecSQL('create table Customers (CustomerID integer primary key, CompanyName text, '+
+      'ContactName text, ContactTitle text, Address text, City text, Region text, PostalCode text, Country text, Phone text, Fax text)');
+    Sqlite_demoConnection.ExecSQL('create table Orders (OrderID integer primary key, CustomerID integer, '+
+      'EmployeeID integer, OrderDate date, RequiredDate date, ShippedDate date, ShipVia integer, Freight real, '+
+      'ShipName text, ShipAddress text, ShipCity text, ShipRegion text, ShipPostalCode text, ShipCountry text)');
+    Sqlite_demoConnection.ExecSQL('insert into Customers (CustomerID,CompanyName) values (1,''Acme''),(2,''Example'')');
+    Sqlite_demoConnection.ExecSQL('insert into Orders (OrderID,CustomerID) values (10,1),(20,2)');
+  end;
+  CustomersTable.Open;
+  OrdersTable.Open;
+  if IsAutoRun then
+  begin
+    CustomersTable.Next;
+    if OrdersTable.FieldByName('OrderID').AsInteger<>20 then
+      raise Exception.Create('Detail did not follow the customer');
+  end;
 end;
 
 end.

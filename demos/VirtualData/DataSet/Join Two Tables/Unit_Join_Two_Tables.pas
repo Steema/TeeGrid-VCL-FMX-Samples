@@ -51,7 +51,8 @@ implementation
 
 {$R *.dfm}
 
-uses Tee.GridData.Rtti, Tee.Grid.Columns, Tee.Renders, Tee.Painter;
+uses DemoOptions, FireDAC.Phys.SQLite, FireDAC.Phys.SQLiteWrapper.Stat,
+     Tee.GridData.Rtti, Tee.Grid.Columns, Tee.Renders, Tee.Painter;
 
 var MyData: TArray<TOrderByCustomer>;
 
@@ -87,10 +88,22 @@ procedure TForm1.FillMyData(var AData: Array of TOrderByCustomer);
 
 var tmpItem: TOrderByCustomer;
 begin
-  FDConnection1.Params.DriverID:='ODBC';
-  FDConnection1.Params.Database:=GetEnvironmentVariable('DEMOSDIR')+'\Data';
-  FDConnection1.Params.Values['DataSource']:='DBDemosParadox';
-
+  if IsAutoRun then
+  begin
+    FDConnection1.LoginPrompt:=False;
+    FDConnection1.Params.DriverID:='SQLite';
+    FDConnection1.Params.Database:=':memory:';
+    FDConnection1.ExecSQL('create table customer (CustNo integer, Company text, City text)');
+    FDConnection1.ExecSQL('create table orders (OrderNo integer, SaleDate date, AmountPaid integer, CustNo integer)');
+    FDConnection1.ExecSQL('insert into customer values (1,''Acme'',''Girona'')');
+    FDConnection1.ExecSQL('insert into orders values (10,''2025-01-02'',42,1)');
+  end
+  else
+  begin
+    FDConnection1.Params.DriverID:='ODBC';
+    FDConnection1.Params.Database:=GetEnvironmentVariable('DEMOSDIR')+'\Data';
+    FDConnection1.Params.Values['DataSource']:='DBDemosParadox';
+  end;
   FDQuery1.Connection:=FDConnection1;
 
   FDQuery1.SQL.Clear;

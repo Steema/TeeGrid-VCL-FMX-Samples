@@ -4,10 +4,14 @@ uses
   System.StartUpCopy,
   FMX.Types,
   FMX.Forms,
+  DemoOptions in '..\..\DemoOptions.pas',
+  System.SysUtils, FMXTee.Grid,
   Unit_TList in 'Unit_TList.pas' {FormGridTList},
   Unit_MyData in '..\Unit_MyData.pas';
 
 {$R *.res}
+{$DEFINE DEMO_FMX}
+{$I ..\..\DemoAutoRun.inc}
 
 begin
   {$IFOPT D+}
@@ -16,6 +20,7 @@ begin
 
 //  GlobalUseGPUCanvas:=True;
   Application.Initialize;
+  PrepareDemo;
   Application.CreateForm(TFormGridTList, FormGridTList);
-  Application.Run;
+  RunDemo;
 end.

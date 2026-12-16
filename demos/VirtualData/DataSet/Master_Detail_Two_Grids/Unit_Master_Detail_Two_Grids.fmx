@@ -144,13 +144,11 @@ object Form54: TForm54
   object Sqlite_demoConnection: TFDConnection
     Params.Strings = (
       'ConnectionDef=SQLite_Demo')
-    Connected = True
     LoginPrompt = False
     Left = 489
     Top = 32
   end
   object CustomersTable: TFDQuery
-    Active = True
     Connection = Sqlite_demoConnection
     SQL.Strings = (
       'SELECT * FROM Customers')
@@ -168,7 +166,6 @@ object Form54: TForm54
     Top = 144
   end
   object OrdersTable: TFDTable
-    Active = True
     IndexFieldNames = 'CustomerID'
     MasterSource = DataSource1
     MasterFields = 'CustomerID'

@@ -64,7 +64,7 @@ implementation
 uses
   {System.}UITypes,
 
-  BI.DataSource, BI.Persist, BI.GridData,
+  DemoOptions, BI.DataSource, BI.Persist, BI.GridData,
   Tee.Grid.Header, Tee.Grid.Totals, Tee.Grid.Themes, Tee.Grid.Bands, Tee.Grid,
   Tee.Format, VCLTee.Editor.Font;
 
@@ -148,7 +148,13 @@ end;
 procedure TFormDetailRows.LoadSampleData;
 var Demo : TDataItem;
 begin
-  Demo:=TStore.Load('SQLite_Demo');
+  if IsAutoRun and FileExists('SQLite_Demo.bi') then
+  begin
+    Demo:=TPersistence.Load('SQLite_Demo.bi');
+    TDataPersistence.Load('SQLite_Demo.databi',Demo,False);
+  end
+  else
+    Demo:=TStore.Load('SQLite_Demo');
 
   Customers:=Demo['Customers'];
   Orders:=Demo['Orders'];
