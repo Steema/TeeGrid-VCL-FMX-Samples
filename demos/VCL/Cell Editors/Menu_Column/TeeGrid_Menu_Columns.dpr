@@ -10,6 +10,17 @@ uses
 {$R *.res}
 {$I ..\..\..\DemoAutoRun.inc}
 
+procedure ExerciseDemo;
+begin
+  with Form27 do
+  begin
+    TeeGrid1.Data.SetValue(TeeGrid1.Columns[1],0,'3');
+    Check(TeeGrid1.Data.AsString(TeeGrid1.Columns[1],0)='3','Option value');
+    TeeGrid1.OnDataChanged(TeeGrid1,TeeGrid1.Columns[1],0,'0','3');
+    Check(Pos('Toyota,3',Memo2.Text)>0,'Updated CSV');
+  end;
+end;
+
 begin
   {$IFOPT D+}
   ReportMemoryLeaksOnShutdown:=True;
@@ -18,5 +29,5 @@ begin
   PrepareDemo;
   Application.MainFormOnTaskbar := True;
   Application.CreateForm(TForm27, Form27);
-  RunDemo;
+  RunDemo(ExerciseDemo);
 end.

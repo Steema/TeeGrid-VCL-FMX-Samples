@@ -13,6 +13,18 @@ uses
 {$DEFINE DEMO_FMX}
 {$I ..\..\DemoAutoRun.inc}
 
+procedure ExerciseDemo;
+begin
+  with FormGridTList do
+  begin
+    CBExample.ItemIndex:=1;
+    Check(CBAncestor.Enabled and (TeeGrid1.Data.Count=20),'Cars list');
+    CBAncestor.IsChecked:=not CBAncestor.IsChecked;
+    CBExample.ItemIndex:=0;
+    Check(not CBAncestor.Enabled and (TeeGrid1.Data.Count=20),'Persons list');
+  end;
+end;
+
 begin
   {$IFOPT D+}
   ReportMemoryLeaksOnShutdown:=True;
@@ -22,5 +34,5 @@ begin
   Application.Initialize;
   PrepareDemo;
   Application.CreateForm(TFormGridTList, FormGridTList);
-  RunDemo;
+  RunDemo(ExerciseDemo);
 end.

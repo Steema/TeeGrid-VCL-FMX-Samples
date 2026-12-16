@@ -11,6 +11,17 @@ uses
 {$DEFINE DEMO_FMX}
 {$I ..\..\..\DemoAutoRun.inc}
 
+procedure ExerciseDemo;
+begin
+  with Form54 do
+  begin
+    CustomersTable.First;
+    Check(OrdersTable.FieldByName('OrderID').AsInteger=10,'First customer orders');
+    CustomersTable.Next;
+    Check(OrdersTable.FieldByName('OrderID').AsInteger=20,'Second customer orders');
+  end;
+end;
+
 begin
   {$IFOPT D+}
   ReportMemoryLeaksOnShutdown:=True;
@@ -18,5 +29,5 @@ begin
   Application.Initialize;
   PrepareDemo;
   Application.CreateForm(TForm54, Form54);
-  RunDemo;
+  RunDemo(ExerciseDemo);
 end.

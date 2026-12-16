@@ -1,5 +1,6 @@
 { Shared by the VCL and FMX sample programs. }
 type
+  TDemoAction = procedure;
   TDemoErrors = class
     class procedure Fail(Sender: TObject; E: Exception);
   end;
@@ -18,7 +19,8 @@ begin
   end;
   IOResult;
   {$I+}
-  Halt(1);
+  ExitCode:=1;
+  Application.Terminate;
 end;
 
 procedure PrepareDemo;
@@ -30,9 +32,31 @@ begin
   end;
 end;
 
-procedure RunDemo;
+procedure Check(Condition:Boolean; const Step:string);
+begin
+  if not Condition then
+    raise Exception.Create('Failed: '+Step);
+end;
+
+procedure CheckGrids;
 var I,Found: Integer;
     Grid: TTeeGrid;
+begin
+  Found:=0;
+  for I:=0 to Application.MainForm.ComponentCount-1 do
+    if Application.MainForm.Components[I] is TTeeGrid then
+    begin
+      Grid:=TTeeGrid(Application.MainForm.Components[I]);
+      Inc(Found);
+      if (Grid.Data=nil) or (Grid.Columns.Count=0) or (Grid.Data.Count<1) then
+        raise Exception.Create(Grid.Name+' has no columns or data');
+      Grid.Data.AsString(Grid.Columns[0],0);
+    end;
+  if Found=0 then
+    raise Exception.Create('No TeeGrid on the main form');
+end;
+
+procedure RunDemo(ExerciseDemo:TDemoAction);
 begin
   if not IsAutoRun then
   begin
@@ -46,22 +70,18 @@ begin
     {$ENDIF}
     Application.MainForm.Show;
     Application.ProcessMessages;
-    Found:=0;
-    for I:=0 to Application.MainForm.ComponentCount-1 do
-      if Application.MainForm.Components[I] is TTeeGrid then
-      begin
-        Grid:=TTeeGrid(Application.MainForm.Components[I]);
-        Inc(Found);
-        if (Grid.Data=nil) or (Grid.Columns.Count=0) or (Grid.Data.Count<1) then
-          raise Exception.Create(Grid.Name+' has no columns or data');
-        Grid.Data.AsString(Grid.Columns[0],0);
-      end;
-    if Found=0 then
-      raise Exception.Create('No TeeGrid on the main form');
+    CheckGrids;
+    ExerciseDemo;
+    Application.ProcessMessages;
+    CheckGrids;
+  except
+    on E:Exception do TDemoErrors.Fail(nil,E);
+  end;
+
+  if Application.MainForm<>nil then
+  begin
     Application.MainForm.Hide;
     // The automatic path does not enter the normal application loop.
     Application.MainForm.Free;
-  except
-    on E:Exception do TDemoErrors.Fail(nil,E);
   end;
 end;

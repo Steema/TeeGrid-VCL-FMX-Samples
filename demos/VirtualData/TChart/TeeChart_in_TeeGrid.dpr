@@ -10,6 +10,17 @@ uses
 {$R *.res}
 {$I ..\..\DemoAutoRun.inc}
 
+procedure ExerciseDemo;
+begin
+  with Chart_in_Grid do
+  begin
+    Check(TeeGrid1.Columns['Chart'].ReadOnly,'Chart column');
+    TeeGrid1.Selected.Row:=TeeGrid1.Data.Count-1;
+    TeeGrid1.Grid.Paint;
+    Check(TeeGrid1.Selected.Row=TeeGrid1.Data.Count-1,'Last chart');
+  end;
+end;
+
 begin
   {$IFOPT D+}
   ReportMemoryLeaksOnShutdown:=True;
@@ -18,5 +29,5 @@ begin
   PrepareDemo;
   Application.MainFormOnTaskbar := True;
   Application.CreateForm(TChart_in_Grid, Chart_in_Grid);
-  RunDemo;
+  RunDemo(ExerciseDemo);
 end.

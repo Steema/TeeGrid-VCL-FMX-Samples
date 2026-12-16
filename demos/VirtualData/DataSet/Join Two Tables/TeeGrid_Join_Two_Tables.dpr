@@ -9,10 +9,19 @@ uses
 {$R *.res}
 {$I ..\..\..\DemoAutoRun.inc}
 
+procedure ExerciseDemo;
+begin
+  with Form1 do
+  begin
+    Check((FDQuery1.FieldByName('AmountPaid').AsInteger=42) and
+          (FDQuery1.FieldByName('Company').AsString='Acme'),'Joined order');
+  end;
+end;
+
 begin
   Application.Initialize;
   PrepareDemo;
   Application.MainFormOnTaskbar := True;
   Application.CreateForm(TForm1, Form1);
-  RunDemo;
+  RunDemo(ExerciseDemo);
 end.

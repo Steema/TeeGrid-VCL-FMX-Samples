@@ -9,6 +9,17 @@ uses
 {$R *.res}
 {$I ..\..\DemoAutoRun.inc}
 
+procedure ExerciseDemo;
+begin
+  with TickerForm do
+  begin
+    TBSpeed.Position:=500;
+    TBSpeed.OnChange(TBSpeed);
+    Check(Timer1.Enabled and (Timer1.Interval=500),'Ticker interval');
+    Timer1.OnTimer(Timer1);
+  end;
+end;
+
 begin
   {$IFOPT D+}
   ReportMemoryLeaksOnShutdown:=True;
@@ -17,5 +28,5 @@ begin
   PrepareDemo;
   Application.MainFormOnTaskbar := True;
   Application.CreateForm(TTickerForm, TickerForm);
-  RunDemo;
+  RunDemo(ExerciseDemo);
 end.

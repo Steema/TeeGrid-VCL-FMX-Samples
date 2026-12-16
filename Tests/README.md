@@ -30,7 +30,28 @@ $options = @{
 .\Tests\RunTests.ps1 @options
 ```
 
--Demos discovers Delphi projects under demos/VCL and demos/VirtualData. Each demo accepts --autorun, -autorun or /autorun. Without a switch the demo runs interactively. Automatic mode creates and shows the main form, processes messages, checks every TeeGrid on the form for columns and rows, reads the first cell and closes the form. Use a Windows session with a desktop. These checks do not compare screenshots or exercise every menu command.
+-Demos discovers Delphi projects under demos/VCL and demos/VirtualData. Each demo accepts --autorun, -autorun or /autorun. Without a switch the demo runs interactively. Automatic mode shows the main form and verifies that each TeeGrid has columns, rows and a readable first cell before and after the demo's ExerciseDemo procedure. Use a Windows session with a desktop.
+
+### Demo actions
+
+The checks call the controls' Click methods, change control values or invoke the assigned events. They do not inject mouse input or compare screenshots.
+
+| Demo | Actions and checks |
+| --- | --- |
+| Speed | Append, select, insert and delete rows, toggle formatting, run Go and check the last selected row and timing output |
+| Row Heights and TStringGrid | Toggle multiline height or resize the grid, then run the 1,000-paint benchmark and check its result |
+| Array and TList | Switch data types and check row counts, columns, footer or ancestor options |
+| Matrix and Virtual Mode | Switch matrix bindings and edit a virtual cell, or read the last cell of 20,000 rows |
+| ClientDataSet and DataSource | Switch bindings, run the scrolling benchmark, toggle row selection and reopen a dataset |
+| Header/Footer and Custom Bands | Assign a grid, open the band editors, create a custom header and verify its labels, or repaint a floating footer |
+| Cell Editors and Menu Column | Change editing options, apply cell and row formats, or change an option and check the CSV output |
+| Locked Columns and Custom Sorting | Change lock positions or check ascending and descending name order |
+| SparkLines, Themes and Ticker | Cycle spark styles, change font size and theme, or change the timer interval and trigger a tick |
+| Static Charts, TChart Dataset and TeeChart in TeeGrid | Trigger header or chart selection and check the result, or select and paint the last chart row |
+| Customer Orders, Join Two Tables and Master Detail | Change the expander, check joined values or navigate customers and verify the corresponding orders |
+| Pictures | Select the second picture row and repaint |
+
+Editor buttons open real VCL modal forms. DemoEditors.pas checks the expected form class and cancels the dialog. The Copy button is deliberately excluded to preserve the clipboard. To extend a scenario, add actions and Check calls to ExerciseDemo in the corresponding .dpr. Keep actions specific to that demo and avoid external side effects.
 
 The join and master-detail demos use in-memory SQLite in automatic mode. The master-detail demo also checks that changing customer updates the order. The Pictures demo needs steema_logo.png and embarcadero_logo.png in its working directory. The runner copies both from the repository. For Customer Orders, pass a TeeBI sample directory containing SQLite_Demo.bi and SQLite_Demo.databi or configure the default TeeBI sample store.
 
