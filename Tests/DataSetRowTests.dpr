@@ -8,7 +8,7 @@ program DataSetRowTests;
 
 uses
   SysUtils, Classes, DB,
-  {$IFDEF TEST_FMX} FMX.Forms, FMXTee.Grid,
+  {$IFDEF TEST_FMX} System.UITypes, FMX.Forms, FMX.Types, FMX.Controls, FMX.Edit, FMXTee.Grid,
   {$ELSE}
   Winapi.Windows, Vcl.Forms, VCLTee.Grid,
   DataSetTestForm in 'DataSetTestForm.pas' {RowTestForm},
@@ -35,6 +35,82 @@ begin
   // The PowerShell runner redirects stdout. A GUI build has no console.
   Bytes:=UTF8String(Text+sLineBreak);
   WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),Bytes[1],Length(Bytes),Written,nil);
+end;
+{$ENDIF}
+
+{$IFDEF TEST_FMX}
+type
+  TKeyForm=class(TForm)
+    procedure Press(Key:Word; Shift:TShiftState=[]);
+  end;
+
+procedure TKeyForm.Press(Key:Word; Shift:TShiftState);
+var C:WideChar;
+    Up:Word;
+begin
+  Up:=Key;
+  C:=#0;
+  KeyDown(Key,C,Shift);
+  KeyUp(Up,C,Shift);
+  Application.ProcessMessages;
+end;
+
+procedure TestFMXKeys;
+var Form:TKeyForm;
+    Grid:TTeeGrid;
+    Data:TTestDataSet;
+
+  function Editor:TEdit;
+  begin
+    if (Form.Focused=nil) or not (Form.Focused.GetObject is TEdit) then
+      raise Exception.Create('No focused editor');
+    Result:=TEdit(Form.Focused.GetObject);
+  end;
+
+begin
+  Form:=TKeyForm.CreateNew(nil);
+  try
+    Data:=TTestDataSet.Create(Form);
+    Data.FieldDefs.Add('Name',ftString,20);
+    Data.FieldDefs.Add('City',ftString,20);
+    Data.CreateDataSet;
+    Data.AppendRecord(['A','B']);
+    Grid:=TTeeGrid.Create(Form);
+    Grid.Parent:=Form;
+    Grid.Align:=TAlignLayout.Client;
+    Grid.Data:=TVirtualDBData.From(Data);
+    Grid.Editing.AutoAppend:=True;
+    Grid.Editing.TabNavigation:=True;
+    Form.Show;
+    Grid.SetFocus;
+    Application.ProcessMessages;
+    Grid.Selected.Column:=Grid.Columns[0];
+    Form.Press(vkDown);
+    if Data.State<>dsInsert then raise Exception.Create('Down failed');
+    Editor.Text:='hola';
+    Form.Press(vkTab);
+    if (Grid.Selected.Column<>Grid.Columns[1]) or (Data.State<>dsInsert) then
+      raise Exception.Create('Tab failed');
+    Editor.Text:='Vic';
+    Form.Press(vkTab,[ssShift]);
+    if (Grid.Selected.Column<>Grid.Columns[0]) or (Editor.Text<>'hola') then
+      raise Exception.Create('Shift+Tab failed');
+    Form.Press(vkDown);
+    if (Data.State<>dsInsert) or (Grid.Data.Count<>3) then
+      raise Exception.Create('Second Down failed');
+    Editor.Text:='next';
+    Form.Press(vkDown);
+    if (Data.State<>dsInsert) or (Grid.Data.Count<>4) then
+      raise Exception.Create('Down did not save the active cell');
+    Data.Cancel;
+    if Data.Fields[0].AsString<>'next' then
+      raise Exception.Create('Last edit was not saved');
+    Data.Prior;
+    if (Data.Fields[0].AsString<>'hola') or (Data.Fields[1].AsString<>'Vic') then
+      raise Exception.Create('Saved fields differ');
+  finally
+    Form.Free;
+  end;
 end;
 {$ENDIF}
 
@@ -149,7 +225,9 @@ end;
 begin
   try
     Application.Initialize;
-    {$IFNDEF TEST_FMX}
+    {$IFDEF TEST_FMX}
+    TestFMXKeys;
+    {$ELSE}
     Application.MainFormOnTaskbar:=True;
     if not IsAutoRun then
     begin

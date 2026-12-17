@@ -12,7 +12,12 @@ $delphi = 'C:\Program Files (x86)\Embarcadero\Studio\37.0'
 
 Open DataSetRowTests.dpr in Delphi and run it without arguments for the VCL form. The default dataset is TClientDataSet. Define TEST_FIREDAC to use TFDMemTable instead. The sample data lives in memory.
 
-Select a row in the grid. Insert creates a blank row before it, and Append adds one at the end. Insert and Append focus the Name cell of the new row. Edit opens the selected cell. Type directly in the grid. Tab and Shift+Tab move between fields without posting the row. Down on the last record starts an append. If the last row is being edited, Down posts it first. An untouched blank append stays open. Use Post or Cancel to finish explicitly. The status shows the one-based grid row, the number of grid rows, RecNo and RecordCount. During an insertion the grid includes the pending row even if RecNo is -1. Reset restores the six sample rows. The drop-down changes the fetch mode.
+Select a row in the grid. Insert creates a blank row before it, and Append adds one at the end. Edit opens the selected cell. Post saves the record, Cancel discards it and Delete removes the current sample record. Reset restores the six sample rows. The drop-down changes the fetch mode. The status shows the one-based grid row, the number of grid rows, RecNo and RecordCount. During an insertion the grid includes the pending row even if RecNo is -1.
+
+The form enables two optional TeeGrid properties. Both default to False on a new grid and can be changed independently using the checkboxes while browsing.
+
+- Grid.Editing.TabNavigation keeps the row in edit mode when Tab or Shift+Tab moves between editable columns. Use Post or Cancel to finish the record.
+- Grid.Editing.AutoAppend starts an append when Down is pressed on the last record of a writable dataset. An untouched pending row stays open. Editing.EnterKey remains independent, including when set to NextRow.
 
 Run DataSetRowTests.exe --autorun for unattended tests. VCL builds also exercise the form buttons. The TEST_FMX build is for automated testing only. The runner builds four executables using TEST_FMX for FireMonkey and TEST_FIREDAC for TFDMemTable. Each runs Automatic, All and Partial. The tests check row contents, selection, dataset state and cursor after Insert, Append, edits, Post, Cancel, disabling and enabling controls, and inserting into an empty dataset. An underscore represents a blank cell in failure messages.
 

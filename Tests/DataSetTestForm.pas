@@ -51,7 +51,7 @@ var
 implementation
 
 uses
-  Winapi.Windows, Winapi.Messages, System.TypInfo,
+  Winapi.Windows, Winapi.Messages, System.TypInfo, Tee.Grid,
   {$IFDEF TEST_FIREDAC} FireDAC.Comp.Client {$ELSE} Datasnap.DBClient {$ENDIF};
 
 {$R *.dfm}
@@ -239,11 +239,33 @@ begin
   Grid.Selected.Row:=4;
   Press(VK_DOWN);
   CheckRow(5,6,'Jordi');
+  AutoAppend.Checked:=False;
+  Press(VK_DOWN);
+  CheckRow(5,6,'Jordi');
+  AutoAppend.Checked:=True;
+  Grid.ReadOnly:=True;
+  Press(VK_DOWN);
+  CheckRow(5,6,'Jordi');
+  Grid.ReadOnly:=False;
+  Grid.Editing.EnterKey:=TEditingEnter.NextRow;
+  TypeInCell(EditButton,'Jordi');
+  Press(VK_RETURN);
+  CheckRow(5,6,'Jordi');
+  Grid.Editing.EnterKey:=TEditingEnter.NextCell;
+  Grid.SetFocus;
   Press(VK_DOWN);
   if Data.State<>dsInsert then
     raise Exception.Create('Down did not append at the last record');
   CancelButton.Click;
+  TabNavigation.Checked:=False;
+  TypeInCell(EditButton,'Jordi');
+  if (ActiveControl.Perform(WM_GETDLGCODE,0,0) and DLGC_WANTTAB)<>0 then
+    raise Exception.Create('Tab navigation still enabled');
+  CancelButton.Click;
+  TabNavigation.Checked:=True;
   TypeInCell(AppendButton,'hola');
+  if DeleteButton.Enabled then
+    raise Exception.Create('Delete enabled during append');
   Press(VK_TAB);
   if (Data.State<>dsInsert) or (Grid.Selected.Column<>Grid.Columns[1]) or
      not (ActiveControl is TEdit) or not Grid.ContainsControl(ActiveControl) then
@@ -273,6 +295,14 @@ begin
   TypeInCell(EditButton,'Changed');
   CancelButton.Click;
   CheckRow(6,7,'Test');
+  while not Data.IsEmpty do
+  begin
+    if not DeleteButton.Enabled then
+      raise Exception.Create('Delete disabled before last record');
+    DeleteButton.Click;
+  end;
+  if DeleteButton.Enabled or (Grid.Data.Count<>0) then
+    raise Exception.Create('Delete did not leave an empty grid');
   ResetButton.Click;
   CheckRow(1,6,'Marc');
 end;

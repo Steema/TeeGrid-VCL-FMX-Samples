@@ -112,7 +112,7 @@ object RowTestForm: TRowTestForm
       OnClick = DeleteClick
     end
     object ResetButton: TButton
-      Left = 570
+      Left = 620
       Top = 58
       Width = 92
       Height = 34
