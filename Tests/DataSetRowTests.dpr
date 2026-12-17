@@ -1,11 +1,19 @@
 program DataSetRowTests;
 
-{$APPTYPE CONSOLE}
+{$IFDEF TEST_FMX}
+  {$APPTYPE CONSOLE}
+{$ELSE}
+  {$APPTYPE GUI}
+{$ENDIF}
 
 uses
   SysUtils, Classes, DB,
   {$IFDEF TEST_FMX} FMX.Forms, FMXTee.Grid,
-  {$ELSE} Vcl.Forms, VCLTee.Grid, {$ENDIF}
+  {$ELSE}
+  Winapi.Windows, Vcl.Forms, VCLTee.Grid,
+  DataSetTestForm in 'DataSetTestForm.pas' {RowTestForm},
+  {$ENDIF}
+  DemoOptions in '..\demos\DemoOptions.pas',
   {$IFDEF TEST_FIREDAC}
   FireDAC.Comp.Client, FireDAC.Comp.DataSet, FireDAC.Stan.Intf,
   FireDAC.Stan.Option, FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.DApt,
@@ -14,6 +22,21 @@ uses
 
 type
   TTestDataSet = {$IFDEF TEST_FIREDAC} TFDMemTable {$ELSE} TClientDataSet {$ENDIF};
+
+procedure Report(const Text:string);
+{$IFDEF TEST_FMX}
+begin
+  WriteLn(Text);
+end;
+{$ELSE}
+var Bytes:UTF8String;
+    Written:DWORD;
+begin
+  // The PowerShell runner redirects stdout. A GUI build has no console.
+  Bytes:=UTF8String(Text+sLineBreak);
+  WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),Bytes[1],Length(Bytes),Written,nil);
+end;
+{$ENDIF}
 
 procedure TestRows(const Mode:TVirtualFetchMode);
 var
@@ -43,7 +66,7 @@ var
   end;
 
 begin
-  WriteLn(TTestDataSet.ClassName, ' fetch mode ', Ord(Mode));
+  Report(TTestDataSet.ClassName+' fetch mode '+IntToStr(Ord(Mode)));
   Form:=TForm.CreateNew(nil);
   try
     Data:=TTestDataSet.Create(Form);
@@ -126,14 +149,32 @@ end;
 begin
   try
     Application.Initialize;
+    {$IFNDEF TEST_FMX}
+    Application.MainFormOnTaskbar:=True;
+    if not IsAutoRun then
+    begin
+      Application.CreateForm(TRowTestForm, RowTestForm);
+      Application.Run;
+      Exit;
+    end;
+    with TRowTestForm.Create(nil) do
+    try
+      TestControls;
+    finally
+      Free;
+    end;
+    {$ENDIF}
     TestRows(TVirtualFetchMode.Automatic);
     TestRows(TVirtualFetchMode.All);
     TestRows(TVirtualFetchMode.Partial);
-    WriteLn('PASS');
+    Report('PASS');
   except
     on E:Exception do
     begin
-      WriteLn(E.ClassName,': ',E.Message);
+      {$IFNDEF TEST_FMX}
+      if not IsAutoRun then Application.ShowException(E);
+      {$ENDIF}
+      Report(E.ClassName+': '+E.Message);
       Halt(1);
     end;
   end;
